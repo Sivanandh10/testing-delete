@@ -9,3 +9,7 @@ resource "editor" "editor" {
     target    = resource.container.server
   }
 }
+
+resource "note" "cilium-multi-cloud-networking" {
+  file = "notes/cilium-multi-cloud-networking.md"
+}
