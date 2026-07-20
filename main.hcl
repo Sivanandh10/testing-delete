@@ -1,5 +1,5 @@
 resource "lab" "main" {
-  title       = "🥇Siva - Cilium Multi-Cloud Networking1"
+  title       = "🥇Siva - Cilium Multi-Cloud Networking"
   description = ""
 
   layout = resource.layout.layout_1
