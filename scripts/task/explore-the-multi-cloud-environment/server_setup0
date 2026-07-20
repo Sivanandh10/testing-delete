@@ -1,0 +1,54 @@
+#!/bin/bash -xe
+
+# MANDATORY: lab-assistant setup MUST be called first in challenge 01
+lab-assistant setup
+
+# MANDATORY: Source error handler AFTER lab-assistant setup
+source /usr/local/lib/error_handler_lib.sh
+
+# =============================================================================
+# Wait for WireGuard tunnels (started during track_scripts/setup-server)
+# =============================================================================
+# WireGuard tunnel setup was started in background during the track setup script.
+# It typically takes ~3 min. By deferring the wait to here, we avoid blocking
+# track setup completion.
+
+VPN_PID=$(cat /tmp/vpn-setup.pid 2>/dev/null || echo "")
+
+echo "========================================"
+echo "Waiting for WireGuard tunnels to complete at $(date)"
+echo "========================================"
+
+if [ -n "$VPN_PID" ]; then
+  echo "Waiting for WireGuard tunnel setup (PID $VPN_PID)..."
+  # Can't use `wait` — PID belongs to a different shell process (track_scripts/setup-server).
+  # Poll until the process exits or /tmp/vpn-outputs.env appears.
+  while kill -0 "$VPN_PID" 2>/dev/null; do
+    echo "  WireGuard setup still running (PID $VPN_PID)..."
+    sleep 5
+  done
+  # Check if it exited successfully by looking for the outputs file
+  if [ ! -f /tmp/vpn-outputs.env ]; then
+    echo "WireGuard setup failed! Log:"
+    tail -50 /tmp/vpn-setup.log 2>/dev/null || echo "(no log found)"
+    exit 1
+  fi
+else
+  echo "No WireGuard PID found — skipping wait."
+fi
+
+# Verify WireGuard setup produced the expected outputs file
+if [ ! -f /tmp/vpn-outputs.env ]; then
+  echo "WireGuard setup failed — /tmp/vpn-outputs.env not found!"
+  cat /tmp/vpn-setup.log 2>/dev/null || echo "(no log found)"
+  exit 1
+fi
+
+# Load tunnel resource IDs and store them as agent variables for cleanup
+source /tmp/vpn-outputs.env
+agent variable set WG_INSTANCE_ID "$WG_INSTANCE_ID"
+agent variable set WG_SG_ID "$WG_SG_ID"
+agent variable set VPC_ID "$EKS_VPC_ID"
+
+echo "WireGuard tunnels and VNet peering ready at $(date)"
+echo "Challenge 01 setup complete"
