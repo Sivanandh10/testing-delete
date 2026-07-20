@@ -22,4 +22,25 @@ resource "lab" "main" {
       show_stop = true
     }
   }
+  content {
+    chapter "ch1" {
+      title = "ch1"
+      page "p1" {
+        title     = "p1"
+        reference = resource.page.p1
+      }
+      page "p2" {
+        title     = "p2"
+        reference = resource.page.p2
+      }
+      layout = resource.layout.single_panel
+    }
+    chapter "ch2" {
+      title = "ch2"
+      page "p1-1" {
+        title     = "p1"
+        reference = resource.page.p1-1
+      }
+    }
+  }
 }
