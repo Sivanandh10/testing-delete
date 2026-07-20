@@ -1,6 +1,4 @@
 
-resource "layout" "layout_1" {
-}
 
 resource "layout" "single_panel" {
   column {
@@ -20,5 +18,14 @@ resource "layout" "single_panel" {
     row {
       height = "37"
     }
+  }
+}
+
+resource "layout" "layout_1" {
+  column {
+    width = "50"
+  }
+  column {
+    width = "50"
   }
 }
