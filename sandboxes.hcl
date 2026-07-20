@@ -12,3 +12,8 @@ resource "container" "workstation" {
     group = "root"
   }
 }
+
+resource "exec" "script" {
+  script  = "scripts/exec/script/script.sh"
+  timeout = "300s"
+}
