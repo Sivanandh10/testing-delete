@@ -2,7 +2,7 @@ resource "lab" "main" {
   title       = "🥇Siva - Cilium Multi-Cloud Networking"
   description = ""
 
-  layout = resource.layout.single_panel
+  layout = resource.layout.layout_1
 
   settings {
     theme = "modern-dark"
